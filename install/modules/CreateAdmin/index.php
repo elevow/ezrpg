@@ -29,7 +29,7 @@ class Install_CreateAdmin extends InstallerFactory
 				require_once "../lib/func.rand.php";
 				try
 				{
-					$db = DbFactory::factory($config_driver, $config_server, $config_username, $config_password, $config_dbname);
+					$db = DbFactory::factory($config_driver, $config_server, $config_username, $config_password, $config_dbname, isset($config_charset) ? $config_charset : null);
 				}
 				catch (DbException $e)
 				{
