@@ -1,0 +1,12 @@
+.git
+.github
+.vscode
+.idea
+.env
+docker-compose.yml
+Dockerfile
+.dockerignore
+config.php
+smarty/templates_c/*
+!smarty/templates_c/.empty
+docs

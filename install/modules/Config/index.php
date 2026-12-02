@@ -3,9 +3,10 @@ class Install_Config extends InstallerFactory
 {
 	function start(){
 		if(!isset($_POST['submit'])){
-			$dbhost = "localhost";
-			$dbuser = "root";
-			$dbname = "ezrpg";
+			// Defaults can come from the environment (e.g. docker-compose.yml)
+			$dbhost = getenv('EZRPG_DB_HOST') ? getenv('EZRPG_DB_HOST') : "localhost";
+			$dbuser = getenv('EZRPG_DB_USER') ? getenv('EZRPG_DB_USER') : "root";
+			$dbname = getenv('EZRPG_DB_NAME') ? getenv('EZRPG_DB_NAME') : "ezrpg";
 			$dbprefix = "ezrpg_";
 		}else{
 			$dbhost = $_POST['dbhost'];

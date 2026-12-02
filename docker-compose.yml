@@ -1,0 +1,45 @@
+services:
+  web:
+    build:
+      context: .
+      args:
+        PHP_VERSION: ${PHP_VERSION:-8.3}
+    image: ezrpg:php${PHP_VERSION:-8.3}
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+    environment:
+      TZ: ${TZ:-UTC}
+      # Prefills the installer's database step.
+      EZRPG_DB_HOST: db
+      EZRPG_DB_NAME: ${DB_NAME:-ezrpg}
+      EZRPG_DB_USER: ${DB_USER:-ezrpg}
+    volumes:
+      # Dev: serve the working copy so code edits show up immediately.
+      # config.php written by the installer lands in the repo (git-ignored).
+      - ./:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: mariadb:10.11
+    # The legacy code assumes MySQL's old non-strict behaviour.
+    command: ["--sql-mode=NO_ENGINE_SUBSTITUTION", "--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:-ezrpg}
+      MARIADB_USER: ${DB_USER:-ezrpg}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-ezrpg}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root}
+      TZ: ${TZ:-UTC}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  db_data:
