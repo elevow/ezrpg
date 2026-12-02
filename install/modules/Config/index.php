@@ -13,6 +13,8 @@ class Install_Config extends InstallerFactory
 			$dbname = $_POST['dbname'];
 			$dbpass = $_POST['dbpass'];
 			$dbprefix = $_POST['dbprefix'];
+			//The prefix is put straight into SQL table names, so only allow safe characters
+			$prefix_ok = (preg_match('/^[A-Za-z0-9_]*$/', $dbprefix) === 1);
 			$error = 0;
 
 			//test database connection.
@@ -24,9 +26,20 @@ class Install_Config extends InstallerFactory
 			{
 				$error = 1;
 			}
-			if($error != 1){
+			if($error != 1 && $prefix_ok){
 				require_once("../lib/func.rand.php");
 				$secret_key = createKey(24);
+
+				//Values are written inside single-quoted PHP strings in config.php, where
+				//only \ and ' are special. Escaping them means a value can't end the
+				//string early, so it can't break config.php or inject PHP code.
+				$dbhost = addcslashes($dbhost, "\\'");
+				$dbname = addcslashes($dbname, "\\'");
+				$dbuser = addcslashes($dbuser, "\\'");
+				$dbpass = addcslashes($dbpass, "\\'");
+				$dbprefix = addcslashes($dbprefix, "\\'");
+				$secret_key = addcslashes($secret_key, "\\'");
+
 				$config = <<<CONF
 <?php
 //This file cannot be viewed, it must be included
@@ -96,15 +109,17 @@ CONF;
 		echo "<h2>Database Configuration</h2><br />\n";
 		echo '<form method="post">';
 		echo '<label>Host</label>';
-		echo '<input type="text" name="dbhost" value="' . $dbhost . '" />';
+		echo '<input type="text" name="dbhost" value="' . htmlspecialchars($dbhost, ENT_QUOTES) . '" />';
 		echo '<label>Database Name</label>';
-		echo '<input type="text" name="dbname" value="' . $dbname . '" />';
+		echo '<input type="text" name="dbname" value="' . htmlspecialchars($dbname, ENT_QUOTES) . '" />';
 		echo '<label>User</label>';
-		echo '<input type="text" name="dbuser" value="' . $dbuser . '" />';
+		echo '<input type="text" name="dbuser" value="' . htmlspecialchars($dbuser, ENT_QUOTES) . '" />';
 		echo '<label>Password</label>';
 		echo '<input type="password" name="dbpass" value="" />';
 		echo '<label>Table Prefix (Optional)</label>';
-		echo '<input type="text" name="dbprefix" value="', $dbprefix, '" />';
+		if (isset($prefix_ok) && !$prefix_ok)
+			echo '<p style="color:#c00">The table prefix can only contain letters, numbers and underscores.</p>';
+		echo '<input type="text" name="dbprefix" value="', htmlspecialchars($dbprefix, ENT_QUOTES), '" />';
 		echo '<p>You can enter a prefix for your table names if you like.<br />This can be useful if you will be sharing the database with other applications, or if you are running more than one ezRPG instance in a single database.</p>';
 		echo '<input type="submit" name="submit" value="Submit"  class="button" />';
 		echo '</form>';
