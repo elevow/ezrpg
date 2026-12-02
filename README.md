@@ -30,6 +30,32 @@ Need some help? Check out the [ezRPG Forums - EN](http://www.ezrpgproject.net)
 4. Before installing the engine - create an empty database.
 5. To set the engine to visit yourgame.com/install/ in your browser and follow the instructions.
 
+## Running with Docker
+
+Requires Docker with Compose v2.
+
+```sh
+cp .env.example .env        # optional: change ports, credentials, PHP version
+docker compose up -d --build
+```
+
+Then open http://localhost:8080/ and you'll be redirected to the installer. The database step is prefilled for the bundled MariaDB service: host `db`, plus the `DB_NAME` / `DB_USER` from `.env`. Enter `DB_PASSWORD` (default `ezrpg` if you have no `.env`).
+
+**PHP version:** the image defaults to PHP 8.3, the modernization target. Until the PDO database driver is merged (#1), the engine still needs the removed `mysql_*` extension and **only runs on PHP 5.6**:
+
+```sh
+PHP_VERSION=5.6 docker compose up -d --build   # or set PHP_VERSION=5.6 in .env
+```
+
+The PHP 5.6 image installs packages from the archived Debian 9 repos with signature checks turned off (their keys have expired). Use it for local development only, never in production.
+
+Notes:
+- The compose file bind-mounts the working copy, so code and template edits show up immediately. The installer writes `config.php` into the repo root (git-ignored). It holds your DB password and `SECRET_KEY`, so back it up.
+- The database lives in the `db_data` volume. `docker compose down -v` deletes it. To reinstall from scratch, also delete `config.php` and `install/lock`.
+- MariaDB runs with `sql_mode=NO_ENGINE_SUBSTITUTION` because the legacy queries rely on non-strict MySQL behaviour.
+
+**Deploying to a VPS:** install Docker, clone the repo, create a `.env` with strong passwords, run `docker compose up -d --build`, and put a TLS-terminating reverse proxy (Caddy, Traefik or nginx) in front of the `web` service's port. After installing, delete or block the `install/` directory.
+
 ## License
 
 ezRPG is open-sourced software licensed under the GNU GPL v3 license.
