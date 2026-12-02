@@ -1,14 +1,14 @@
 # ezRPG web image: PHP + Apache.
 #
-# PHP_VERSION defaults to the modernization target (8.3). Until the PDO driver
-# lands (#1) the engine still needs the removed mysql_* extension, so the legacy
-# code only runs on PHP 5.6:  docker compose build --build-arg PHP_VERSION=5.6
+# PHP_VERSION defaults to the modernization target (8.3). Until the bundled Smarty
+# (#2) and HTML Purifier (#3) are upgraded, the game only runs on PHP 5.6:
+#   docker compose build --build-arg PHP_VERSION=5.6
 ARG PHP_VERSION=8.3
 FROM php:${PHP_VERSION}-apache
 
 # PHP 5.6 images are based on Debian stretch, whose repos moved to archive.debian.org
 # and whose signing keys have expired. The legacy image therefore installs packages
-# WITHOUT signature checks. It is a temporary local-dev stopgap until #1 lands;
+# WITHOUT signature checks. It is a temporary local-dev stopgap until #2 and #3 land;
 # never deploy a PHP 5.6 image.
 RUN if grep -q stretch /etc/os-release; then \
         printf 'deb [trusted=yes] http://archive.debian.org/debian stretch main\n' > /etc/apt/sources.list; \

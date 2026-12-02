@@ -41,7 +41,7 @@ docker compose up -d --build
 
 Then open http://localhost:8080/ and you'll be redirected to the installer. The database step is prefilled for the bundled MariaDB service: host `db`, plus the `DB_NAME` / `DB_USER` from `.env`. Enter `DB_PASSWORD` (default `ezrpg` if you have no `.env`).
 
-**PHP version:** the image defaults to PHP 8.3, the modernization target. Until the PDO database driver is merged (#1), the engine still needs the removed `mysql_*` extension and **only runs on PHP 5.6**:
+**PHP version:** the image defaults to PHP 8.3, the modernization target. The database layer is PHP 8 ready, but the bundled Smarty (#2) and HTML Purifier (#3) are not, so for now the game **only runs on PHP 5.6**:
 
 ```sh
 PHP_VERSION=5.6 docker compose up -d --build   # or set PHP_VERSION=5.6 in .env

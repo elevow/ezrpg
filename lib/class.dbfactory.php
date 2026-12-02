@@ -21,6 +21,7 @@ class DbFactory
       $username - Username to login with.
       $password - Password to login with.
       $db - Name of the database.
+      $charset - Connection character set (e.g. 'utf8mb4'), or null for the server default.
       
       Returns:
       A new instance of the database driver class.
@@ -30,7 +31,7 @@ class DbFactory
       Example Usage:
       > try
       > {
-      >     $db = DbFactory::factory('mysql', 'localhost', 'root', 'password', 'ezrpg');
+      >     $db = DbFactory::factory('pdo', 'localhost', 'root', 'password', 'ezrpg');
       > }
       > catch (DbException $e)
       > {
@@ -40,12 +41,12 @@ class DbFactory
       See Also:
       - <DbException>
     */
-    public static function factory($type='mysql', $host='localhost', $username='root', $password='', $db='ezrpg')
+    public static function factory($type='pdo', $host='localhost', $username='root', $password='', $db='ezrpg', $charset=null)
     {
-        if (include_once(LIB_DIR . '/db.' . $type . '.php'))
+        if (ctype_alnum($type) && include_once(LIB_DIR . '/db.' . $type . '.php'))
         {
             $classname = 'Db_' . $type;
-            return new $classname($host, $username, $password, $db);
+            return new $classname($host, $username, $password, $db, $charset);
         }
         else
         {
