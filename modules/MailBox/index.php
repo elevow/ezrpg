@@ -54,7 +54,7 @@ class Module_MailBox extends Base_Module
         $inboxs = Array();
         while ($m = $this->db->fetch($query))
         {
-            $inboxs[] = $m;
+            $inboxs[] = $this->plainText($m);
         }
         
         $this->tpl->assign('inboxs', $inboxs);
@@ -63,17 +63,20 @@ class Module_MailBox extends Base_Module
     
     private function delete()
     {
-    	if (!isset($_GET['id']))
+    	//Deleting changes data, so only accept a POST from our own form
+    	$this->requireCsrf();
+
+    	if (!isset($_POST['id']))
     	{
     	  	$msg="Next time try and delete mail.";
     	  	Header("Location: index.php?mod=MailBox&msg=" . urlencode($msg));
     	  	exit;
-    	  	
+
     	}
     	else
     	{
 			//Players can only delete mail sent to them
-			$this->db->execute('DELETE FROM `<ezrpg>mail` WHERE `id`=? AND `to`=?', array(intval($_GET['id']), $this->player->username));
+			$this->db->execute('DELETE FROM `<ezrpg>mail` WHERE `id`=? AND `to`=?', array(intval($_POST['id']), $this->player->username));
         	$msg="Message Deleted";
         	Header("Location: index.php?mod=MailBox&msg=" . urlencode($msg));
         	exit;
@@ -99,18 +102,30 @@ class Module_MailBox extends Base_Module
 	    	  	exit;
 	    	}
 
-	        $this->tpl->assign('mailbox2', $mailbox2);
+	    	//Opening a message as its recipient marks it read
+	    	if ($mailbox2->to == $this->player->username && $mailbox2->isread == 0)
+	    	{
+	    		$this->db->execute('UPDATE `<ezrpg>mail` SET `isread`=1 WHERE `id`=? AND `to`=?', array(intval($mailbox2->id), $this->player->username));
+	    		$mailbox2->isread = 1;
+	    	}
+
+	        $this->tpl->assign('mailbox2', $this->plainText($mailbox2));
 	        $this->tpl->display('mailbox/readmail.tpl');
     	}
     }
     
     private function compose()
     {
+    	//Prefill the recipient for Reply links (escaped in the template)
+    	$to = (isset($_GET['to']) && is_string($_GET['to'])) ? $_GET['to'] : '';
+    	$this->tpl->assign('to', $to);
     	$this->tpl->display('mailbox/sendmail.tpl');
     }
     
     private function send()
     {
+    	$this->requireCsrf();
+
     	if (!isset($_POST['to']))
     	{
     		$msg="Please specify an actual person";
@@ -131,10 +146,10 @@ class Module_MailBox extends Base_Module
     	}
     	else
     	{
-    		//so people can't send html.
-    		$message = str_replace(array("\n"),array("<br />"),strip_tags($_POST['message']));
-      		$subject = str_replace(array("\n"),array("<br />"),strip_tags($_POST['subject']));
-      		//
+    		//Store the text exactly as typed. The templates escape it when it is
+    		//displayed, which is what stops HTML/JavaScript from running.
+    		$message = (string) $_POST['message'];
+    		$subject = str_replace(array("\r", "\n"), ' ', (string) $_POST['subject']);
       		$tosql = $this->db->fetchRow('SELECT `id`, `username` FROM `<ezrpg>players` WHERE `username`=?', array($_POST['to']));
     	        if ($tosql == false)
 		        {
@@ -158,7 +173,7 @@ class Module_MailBox extends Base_Module
         $outboxs = Array();
         while ($o = $this->db->fetch($query))
         {
-            $outboxs[] = $o;
+            $outboxs[] = $this->plainText($o);
         }
         
         $this->tpl->assign('outboxs', $outboxs);
@@ -167,12 +182,39 @@ class Module_MailBox extends Base_Module
    	
    	private function deleteall()
    	{
+   			$this->requireCsrf();
    			$this->db->execute('DELETE FROM `<ezrpg>mail` WHERE `to`=?', array($this->player->username));
         	$msg="All Messages Deleted";
         	Header("Location: index.php?mod=MailBox&msg=" . urlencode($msg));
         	exit;
    	}
-   	
+
+   	/*
+   	  Rejects the request unless it is a POST with this session's CSRF token,
+   	  so other sites can't trigger actions like delete just by linking to them.
+   	*/
+   	private function requireCsrf()
+   	{
+   		if (!checkCsrf())
+   		{
+   			$msg = 'That request could not be verified. Please try again.';
+   			Header('Location: index.php?mod=MailBox&msg=' . urlencode($msg));
+   			exit;
+   		}
+   	}
+
+   	/*
+   	  Older versions stored mail with strip_tags() and newlines turned into
+   	  literal <br /> tags. Turn those back into newlines so the templates can
+   	  escape everything and add the line breaks themselves.
+   	*/
+   	private function plainText($mail)
+   	{
+   		$mail->subject = str_replace('<br />', ' ', $mail->subject);
+   		$mail->message = str_replace('<br />', "\n", $mail->message);
+   		return $mail;
+   	}
+
    	private function install()
    	{
    		        requireAdmin($this->player);

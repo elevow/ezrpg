@@ -55,6 +55,9 @@ $tpl->compile_dir  = CUR_DIR . '/smarty/templates_c/';
 $tpl->config_dir   = CUR_DIR . '/smarty/configs/';
 $tpl->cache_dir    = CUR_DIR . '/smarty/cache/';
 
+//Token for forms that change data, see lib/func.csrf.php
+$tpl->assign('CSRF_TOKEN', csrfToken());
+
 //Initialize $player
 $player = 0;
 

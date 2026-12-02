@@ -12,9 +12,9 @@
   </tr>
 {foreach from=$outboxs item=out}
   <tr>
-  	<td>{$out->to}</td>
-    <td><a href="index.php?mod=MailBox&act=read&id={$out->id}">{$out->subject}</a></td>
-    <td>{$out->date}</td>
+  	<td>{$out->to|escape}</td>
+    <td><a href="index.php?mod=MailBox&amp;act=read&amp;id={$out->id|escape:'url'}">{$out->subject|escape}</a></td>
+    <td>{$out->date|escape}</td>
   </tr>
 {/foreach}
 

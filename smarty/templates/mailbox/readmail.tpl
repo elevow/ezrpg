@@ -1,20 +1,24 @@
 {include file="header.tpl" TITLE="Reading Mail"}
-<head>
 
+<h1>{$mailbox2->subject|escape}</h1>
 
-<th><br><strong>From:</strong>{$mailbox2->subject}</th>
-<strong>
+<p><a href="index.php?mod=MailBox">[Inbox]</a> | <a href="index.php?mod=MailBox&amp;act=outbox">[Outbox]</a></p>
 
-<th><br>Received:</strong> {$mailbox2->date}<br /><a href='index.php?mod=MailBox&act=compose&to={$mailbox2->from}'>Reply</a>
+<p>
+<strong>From:</strong> {$mailbox2->from|escape}<br />
+<strong>To:</strong> {$mailbox2->to|escape}<br />
+<strong>Received:</strong> {$mailbox2->date|escape}
+</p>
 
-<br>
-<br />
-<a href='index.php?mod=MailBox&act=delete&id={$mailbox2->id}'>Delete</a>
-<br />
-<div style="height: 158px">
-<tr>{$mailbox2->message}</tr>
-</div>
-<br>
+<div>{$mailbox2->message|escape|nl2br}</div>
 
-</head>
+<p><a href="index.php?mod=MailBox&amp;act=compose&amp;to={$mailbox2->from|escape:'url'}">Reply</a></p>
+{if $mailbox2->to == $player->username}
+<form method="post" action="index.php?mod=MailBox&amp;act=delete">
+  <input type="hidden" name="id" value="{$mailbox2->id|escape}" />
+  <input type="hidden" name="csrf_token" value="{$CSRF_TOKEN|escape}" />
+  <input type="submit" value="Delete" class="button" />
+</form>
+{/if}
+
 {include file="footer.tpl"}
