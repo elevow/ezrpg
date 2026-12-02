@@ -68,9 +68,9 @@ class Install_CreateAdmin extends InstallerFactory
 		echo '<h2>Create your admin account for ezRPG.</h2>';
 		echo '<form method="post">';
 		echo '<label>Username</label>';
-		echo '<input type="text" name="username" value="', $username, '" />';
+		echo '<input type="text" name="username" value="', htmlspecialchars($username, ENT_QUOTES), '" />';
 		echo '<label>Email</label>';
-		echo '<input type="text" name="email" value="', $email, '" />';
+		echo '<input type="text" name="email" value="', htmlspecialchars($email, ENT_QUOTES), '" />';
 		echo '<label>Password</label>';
 		echo '<input type="password" name="password" />';
 		echo '<label>Verify Password</label>';
