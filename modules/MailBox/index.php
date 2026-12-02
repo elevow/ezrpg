@@ -72,7 +72,8 @@ class Module_MailBox extends Base_Module
     	}
     	else
     	{
-			$this->db->execute('DELETE FROM `mail` WHERE `id`=? AND to=?', array($_GET['id']), $this->player->username);
+			//Players can only delete mail sent to them
+			$this->db->execute('DELETE FROM `<ezrpg>mail` WHERE `id`=? AND `to`=?', array(intval($_GET['id']), $this->player->username));
         	$msg="Message Deleted";
         	Header("Location: index.php?mod=MailBox&msg=" . urlencode($msg));
         	exit;
@@ -89,8 +90,15 @@ class Module_MailBox extends Base_Module
     	}
     	else
     	{
-    		$mailbox2 = $this->db->fetchRow('SELECT `id`, `to`, `from`, `subject`, `date`, `isread`, `message` FROM `<ezrpg>mail` WHERE `id`=?', array($_GET['id']));
-	    	
+    		//Players can only read mail they sent or received
+    		$mailbox2 = $this->db->fetchRow('SELECT `id`, `to`, `from`, `subject`, `date`, `isread`, `message` FROM `<ezrpg>mail` WHERE `id`=? AND (`to`=? OR `from`=?)', array(intval($_GET['id']), $this->player->username, $this->player->username));
+	    	if ($mailbox2 == false)
+	    	{
+	    	  	$msg="Next time try and read existing mail.";
+	    	  	Header("Location: index.php?mod=MailBox&msg=" . urlencode($msg));
+	    	  	exit;
+	    	}
+
 	        $this->tpl->assign('mailbox2', $mailbox2);
 	        $this->tpl->display('mailbox/readmail.tpl');
     	}
@@ -127,14 +135,16 @@ class Module_MailBox extends Base_Module
     		$message = str_replace(array("\n"),array("<br />"),strip_tags($_POST['message']));
       		$subject = str_replace(array("\n"),array("<br />"),strip_tags($_POST['subject']));
       		//
-      		$tosql = $this->db->fetchRow('SELECT `id`, `username`, `level`, `hp`, `strength`, `damage`, `exp`, `money` FROM `<ezrpg>players` WHERE `username`=?', array($_POST['to']));
+      		$tosql = $this->db->fetchRow('SELECT `id`, `username` FROM `<ezrpg>players` WHERE `username`=?', array($_POST['to']));
     	        if ($tosql == false)
 		        {
 		    		$msg="You can\'t send a message to someone who doesnt exist\!";
 		        	Header("Location: index.php?mod=MailBox&act=compose&msg=" . urlencode($msg));
 		            exit;
 		        }
-    		$this->db->execute("INSERT INTO `<ezrpg>mail` (`id`, `to`, `from`, `subject`, `date`, `isread`, `message`) VALUES (NULL, '{$_POST['to']}', '{$this->player->username}', '{$subject}', CURRENT_TIMESTAMP, '0', '{$message}')");
+    		//Bound parameters: never put user input directly into SQL
+    		$this->db->execute('INSERT INTO `<ezrpg>mail` (`to`, `from`, `subject`, `date`, `isread`, `message`) VALUES (?, ?, ?, CURRENT_TIMESTAMP, 0, ?)',
+    			array($tosql->username, $this->player->username, $subject, $message));
     		$msg="Message Sent\!";
 		    Header("Location: index.php?mod=MailBox&msg=" . urlencode($msg));
     	}
@@ -157,7 +167,7 @@ class Module_MailBox extends Base_Module
    	
    	private function deleteall()
    	{
-   			$this->db->execute('DELETE FROM `mail` WHERE `to`=?', array($this->player->username));
+   			$this->db->execute('DELETE FROM `<ezrpg>mail` WHERE `to`=?', array($this->player->username));
         	$msg="All Messages Deleted";
         	Header("Location: index.php?mod=MailBox&msg=" . urlencode($msg));
         	exit;
