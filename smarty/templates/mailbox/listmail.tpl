@@ -1,4 +1,4 @@
-﻿{include file="header.tpl" TITLE="Inbox"}
+{include file="header.tpl" TITLE="Inbox"}
 
 <h1>Inbox</h1>
 

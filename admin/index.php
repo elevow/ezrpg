@@ -5,7 +5,7 @@ define('IN_ADMIN', true);
 require_once '../init.php';
 
 //Require admin rank
-if ($player->rank < 5)
+if (!is_object($player) || $player->rank < 5)
 {
     header('Location: ../index.php');
     exit;

@@ -69,6 +69,12 @@ class Module_AccountSettings extends Base_Module
     
     private function changeLanguage()
     {
+    //Only accept languages that have a file in lang/System
+    if (!isset($_POST['selection']) || !in_array($_POST['selection'], array('english', 'deutsch', 'russian'), true))
+    {
+        header('Location: index.php?mod=AccountSettings');
+        exit;
+    }
     $this->db->execute('UPDATE `<ezrpg>players` SET `lang`=? WHERE `id`=?', array( $_POST['selection'], $this->player->id ));
     $msg = $_SESSION['You_have_changed_your_language'];
     header('Location: index.php?mod=AccountSettings&msg=' . urlencode($msg));

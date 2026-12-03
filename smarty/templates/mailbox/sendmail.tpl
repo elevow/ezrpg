@@ -1,4 +1,4 @@
-﻿{include file="header.tpl" TITLE="Composing"}
+{include file="header.tpl" TITLE="Composing"}
 		<body>
 	<h1><strong>Compose Message</strong></h1>
 <p><a href="index.php?mod=MailBox">[Inbox]</a> | <a href="index.php?mod=MailBox&act=outbox">[Outbox]</a> | <a href="index.php?mod=City">

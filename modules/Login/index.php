@@ -21,19 +21,23 @@ class Module_Login extends Base_Module
         $error = 0; //Error count
         $errors = Array();
 
-        if (empty($_POST['username']))
+        //Read the form fields once; they are missing when the page is opened directly
+        $username = (isset($_POST['username']) && is_string($_POST['username'])) ? $_POST['username'] : '';
+        $password = (isset($_POST['password']) && is_string($_POST['password'])) ? $_POST['password'] : '';
+
+        if ($username == '')
         {
             $errors[] = 'Please enter your username!';
             $error = 1;
         }
         
-        if (empty($_POST['password']))
+        if ($password == '')
         {
             $errors[] = 'Please enter your password!';
             $error = 1;
         }
         
-        $query = $this->db->execute('SELECT `id`, `username`, `password`, `secret_key` FROM `<ezrpg>players` WHERE `username`=?', array($_POST['username']));
+        $query = $this->db->execute('SELECT `id`, `username`, `password`, `secret_key` FROM `<ezrpg>players` WHERE `username`=?', array($username));
         if ($this->db->numRows($query) == 0)
         {
             $errors[] = 'Please check your username/password!';
@@ -42,7 +46,7 @@ class Module_Login extends Base_Module
         else
         {
             $player = $this->db->fetch($query);
-            $check = sha1($player->secret_key . $_POST['password'] . SECRET_KEY);
+            $check = sha1($player->secret_key . $password . SECRET_KEY);
             if ($check != $player->password)
             {
                 $errors[] = 'Please check your username/password!';

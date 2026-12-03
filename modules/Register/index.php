@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 //This file cannot be viewed, it must be included
 defined('IN_EZRPG') or exit;
 
@@ -155,7 +155,7 @@ class Module_Register extends Base_Module
             $insert['password'] = sha1($insert['secret_key'] . $_POST['password'] . SECRET_KEY);
             $insert['registered'] = time();
             $insert['sex'] = $_POST['sex'];
-            $insert['lang'] = $_POST['lang'];
+            $insert['lang'] = (isset($_POST['lang']) && in_array($_POST['lang'], array('english', 'deutsch', 'russian'), true)) ? $_POST['lang'] : 'english';
 
             global $hooks;
             //Run register hook

@@ -75,7 +75,8 @@ $hook_files = scandir(HOOKS_DIR);
 foreach($hook_files as $hook_file)
 {
     $path_parts = pathinfo(HOOKS_DIR . '/' . $hook_file);
-    if ($path_parts['extension'] == 'php' && $path_parts['basename'] != 'index.php')
+    //Files without an extension (., .., dotfiles) have no 'extension' key
+    if (isset($path_parts['extension']) && $path_parts['extension'] == 'php' && $path_parts['basename'] != 'index.php')
         include_once (HOOKS_DIR . '/' . $hook_file);
 }
 

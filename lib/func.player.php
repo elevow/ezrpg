@@ -46,7 +46,7 @@ function requireLogin($msg='')
 */
 function requireAdmin($player = 0)
 {
-    if (!isset($player) || $player->rank < 5)
+    if (!is_object($player) || $player->rank < 5)
     {
         header('Location: index.php');
         exit;
