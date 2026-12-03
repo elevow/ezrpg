@@ -14,7 +14,7 @@
 
 <td>
 <h3>
-<a href="index.php?mod=Forum&act=cat&id={$forumCats1->id}">{$forumCats1->title}</a>
+<a href="index.php?mod=Forum&act=cat&id={$forumCats1->id}">{$forumCats1->title|escape}</a>
 </h3>
 {$forumCats1->description}
 </br>
@@ -29,9 +29,9 @@ The Last Entry:
 <a href="index.php?mod=Forum&act=read&id={$topid[$forumCats1->id]}">GoTO</a>
 {/if}
 </br>
-{$title[$forumCats1->id]}  
+{$title[$forumCats1->id]|escape}  
 </br>
-From:{$owner[$forumCats1->id]}
+From:{$owner[$forumCats1->id]|escape}
 </br>
 {$data[$forumCats1->id]|date_format:'%B %e, %Y %l:%M %p'}
 </td>

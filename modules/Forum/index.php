@@ -4,6 +4,20 @@ defined('IN_EZRPG') or exit;
 
 
 
+/*
+  Only allow links and images to relative URLs or http(s)/mailto/ftp. Anything
+  else (javascript:, data:, vbscript:, ...) could run script when clicked.
+  Browsers ignore whitespace and control characters inside a URL scheme, so
+  remove those before checking, and compare case-insensitively.
+*/
+function forum_bbcode_safe_url ($url) {
+    $check = preg_replace('/[\x00-\x20]+/', '', html_entity_decode($url, ENT_QUOTES, 'UTF-8'));
+    if (preg_match('/^([a-z][a-z0-9+.\-]*):/i', $check, $m)) {
+        return in_array(strtolower($m[1]), array('http', 'https', 'mailto', 'ftp'));
+    }
+    return true; //No scheme: a relative URL
+}
+
 //  Funktion zum Einbinden von URLs
 function do_bbcode_url ($action, $attributes, $content, $params, $node_object) {
     $content = (string) $content; // null while the parser validates the tag
@@ -15,11 +29,11 @@ function do_bbcode_url ($action, $attributes, $content, $params, $node_object) {
         $text = $content;
     }
     if ($action == 'validate') {
-        if (substr ($url, 0, 5) == 'data:' || substr ($url, 0, 5) == 'file:'
-          || substr ($url, 0, 11) == 'javascript:' || substr ($url, 0, 4) == 'jar:') {
-            return false;
-        }
-        return true;
+        return forum_bbcode_safe_url($url);
+    }
+    //[url]...[/url] is validated before its content is known, so check again here
+    if (!forum_bbcode_safe_url($url)) {
+        return $text;
     }
     return '<a href="'.htmlspecialchars ($url).'">'.$text.'</a>';
 }
@@ -30,11 +44,10 @@ function do_bbcode_url ($action, $attributes, $content, $params, $node_object) {
 function do_bbcode_img ($action, $attributes, $content, $params, $node_object) {
     $content = (string) $content; // null while the parser validates the tag
     if ($action == 'validate') {
-        if (substr ($content, 0, 5) == 'data:' || substr ($content, 0, 5) == 'file:'
-          || substr ($content, 0, 11) == 'javascript:' || substr ($content, 0, 4) == 'jar:') {
-            return false;
-        }
-        return true;
+        return forum_bbcode_safe_url($content);
+    }
+    if (!forum_bbcode_safe_url($content)) {
+        return htmlspecialchars($content);
     }
     return '<img src="'.htmlspecialchars($content).'" alt="">';
 }

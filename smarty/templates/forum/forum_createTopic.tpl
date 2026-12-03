@@ -11,7 +11,7 @@
 	<select name="catID">
 		<option value="">Select</option>
 		{foreach from=$forumCat item=forumCat1}
-		<option value="{$forumCat1->id}">{$forumCat1->title}</option>
+		<option value="{$forumCat1->id}">{$forumCat1->title|escape}</option>
 		{/foreach}
 	</select><br />
 	</br>

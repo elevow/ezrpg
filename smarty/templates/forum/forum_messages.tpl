@@ -5,8 +5,8 @@
 
 <tr align="center">
 	<td width="140">
-	<a href="index.php?mod=ViewPlayer&who={$firstMessage1->starter}">
-	{$firstMessage1->starter}
+	<a href="index.php?mod=ViewPlayer&who={$firstMessage1->starter|escape}">
+	{$firstMessage1->starter|escape}
 	</a>
 	</td>
 	<td>
@@ -31,8 +31,8 @@
 
 <tr align="center">
 	<td width="140">
-	<a href="index.php?mod=ViewPlayer&who={$messages1->poster}">
-	{$messages1->poster}
+	<a href="index.php?mod=ViewPlayer&who={$messages1->poster|escape}">
+	{$messages1->poster|escape}
 	</a>
 	</td>
 	<td>

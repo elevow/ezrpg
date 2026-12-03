@@ -14,8 +14,8 @@
 
 {foreach from=$forumTops item=forumTops1}
 <tr>
-    <td>{$forumTops1->title}</td>
-    <td>{$forumTops1->starter}</td>
+    <td>{$forumTops1->title|escape}</td>
+    <td>{$forumTops1->starter|escape}</td>
 	<td>{$forumTops1->date|date_format:'%B %e, %Y %l:%M %p'}</td>
     <td>
     <a href="index.php?mod=Forum&act=read&id={$forumTops1->id}" title="Read" \>Read</a> 
