@@ -56,7 +56,9 @@ class Module_Login extends Base_Module
             else if (passwordNeedsUpgrade($player->password))
             {
                 //Old SHA-1 hash (or an outdated algorithm): store a new hash now that we know the password
-                savePassword($this->db, $player->id, $password);
+                $new_hash = savePassword($this->db, $player->id, $password);
+                if ($new_hash !== false)
+                    $player->password = $new_hash;
             }
         }
         
@@ -68,9 +70,7 @@ class Module_Login extends Base_Module
             $player = $hooks->run_hooks('login', $player);
             
             $query = $this->db->execute('UPDATE `<ezrpg>players` SET `last_login`=? WHERE `id`=?', array(time(), $player->id));
-            $hash = sha1($player->id . $_SERVER['REMOTE_ADDR'] . SECRET_KEY);
-            $_SESSION['userid'] = $player->id;
-            $_SESSION['hash'] = $hash;
+            loginSession($player);
 
             $hooks->run_hooks('login_after', $player);
             

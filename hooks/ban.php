@@ -10,11 +10,9 @@ function hook_ban($db, $tpl, $player, $args = 0)
     
             if ($player->ban == 1)
     {
-        unset($_SESSION['hash']);
-        unset($_SESSION['userid']);
-        session_unset();
-        session_destroy();
+        endSession();
         header('Location: index.php?msg=' . urlencode("You have been banned from the server!"));
+        exit;
     }
     
     return $args;

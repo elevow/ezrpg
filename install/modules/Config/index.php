@@ -36,7 +36,7 @@ class Install_Config extends InstallerFactory
 			}
 			if($error != 1 && $prefix_ok){
 				require_once("../lib/func.rand.php");
-				$secret_key = createKey(24);
+				$secret_key = createKey(48);
 
 				//Values are written inside single-quoted PHP strings in config.php, where
 				//only \ and ' are special. Escaping them means a value can't end the

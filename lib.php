@@ -12,6 +12,7 @@ require_once (LIB_DIR . '/func.player.php');
 require_once (LIB_DIR . '/func.validate.php');
 require_once (LIB_DIR . '/func.csrf.php');
 require_once (LIB_DIR . '/func.password.php');
+require_once (LIB_DIR . '/func.session.php');
 
 //Classes
 require_once (LIB_DIR . '/class.dbfactory.php');

@@ -7,15 +7,14 @@ $hooks->add_hook('player', 'check_session', 0);
 //Player hook to check the session and get player data
 function hook_check_session($db, $tpl, $player, $args = 0)
 {
-    if (isset($_SESSION['userid']) && isset($_SESSION['hash']))
+    if (isset($_SESSION['userid']) && isset($_SESSION['hash']) && is_string($_SESSION['hash']))
     {
-        //Check if user logged in
-        $session_check = sha1($_SESSION['userid'] . $_SERVER['REMOTE_ADDR'] . SECRET_KEY);
+        //Select player details, then check the session still matches their password (see lib/func.session.php)
+        $row = $db->fetchRow('SELECT * FROM `<ezrpg>players` WHERE `id`=?', array((int) $_SESSION['userid']));
         
-        if ($_SESSION['hash'] == $session_check)
+        if ($row && hash_equals(sessionHash($row), $_SESSION['hash']))
         {
-            //Select player details
-            $player = $db->fetchRow('SELECT * FROM `<ezrpg>players` WHERE `id`=?', array($_SESSION['userid']));
+            $player = $row;
             $tpl->assign('player', $player);
             
             //Set logged-in flag

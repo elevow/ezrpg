@@ -31,17 +31,12 @@ function createKey($length, $option=0) {
         $chars = "abcdefghijkmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+-=[]{}|:><,./?`~";
     }
 	
-    //srand((double)microtime()*1000000);
-    $i = 0;
-    $pass = '' ;
+    //random_int() uses the operating system's secure random source, so keys can't be predicted
+    $max = strlen($chars) - 1;
+    $pass = '';
+    for ($i = 0; $i < $length; $i++)
+        $pass .= $chars[random_int(0, $max)];
 
-    while ($i < $length)
-    {
-        $num = mt_rand() % (strlen($chars) - 1);
-        $tmp = substr($chars, $num, 1);
-        $pass = $pass . $tmp;
-        $i++;
-    }
     return $pass;
 }
 

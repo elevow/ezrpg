@@ -134,13 +134,17 @@ function preparePasswordColumn(&$db)
   $password - The plain text password.
 
   Returns:
-  Boolean - true if the new hash was stored.
+  The new hash if it was stored, otherwise false.
 */
 function savePassword(&$db, $player_id, $password)
 {
     if (!preparePasswordColumn($db))
         return false;
 
-    return $db->execute('UPDATE `<ezrpg>players` SET `password`=? WHERE `id`=?', array(hashPassword($password), (int) $player_id)) !== false;
+    $hash = hashPassword($password);
+    if ($db->execute('UPDATE `<ezrpg>players` SET `password`=? WHERE `id`=?', array($hash, (int) $player_id)) === false)
+        return false;
+
+    return $hash;
 }
 ?>

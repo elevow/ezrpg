@@ -133,7 +133,8 @@ class Module_Register extends Base_Module
             $errors[] = 'You didn\'t enter the verification code!';
             $error = 1;
         }
-        else if ($_SESSION['verify_code'] != sha1(strtoupper($_POST['reg_verify']) . SECRET_KEY))
+        else if (!isset($_SESSION['verify_code']) || !is_string($_POST['reg_verify'])
+            || !hash_equals($_SESSION['verify_code'], sha1(strtoupper($_POST['reg_verify']) . SECRET_KEY)))
         {
             $errors[] = 'You didn\'t enter the correct verification code!';
             $error = 1;
@@ -147,8 +148,7 @@ class Module_Register extends Base_Module
         }
 
         //verify_code must NOT be used again.
-        session_unset();
-        session_destroy();
+        unset($_SESSION['verify_code']);
 		
 		
         if ($error == 0)

@@ -57,8 +57,14 @@ class Module_AccountSettings extends Base_Module
             }
             else
             {
-                if (savePassword($this->db, $this->player->id, $_POST['new_password2']))
+                $new_hash = savePassword($this->db, $this->player->id, $_POST['new_password2']);
+                if ($new_hash !== false)
+                {
+                    //Keep this session logged in; every other session of this player is now logged out
+                    $this->player->password = $new_hash;
+                    loginSession($this->player);
                     $msg = $_SESSION['You_have_changed_your_password'];
+                }
                 else
                     $msg = 'Your password could not be changed. Please contact the game administrator.';
             }
