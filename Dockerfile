@@ -1,9 +1,7 @@
 # ezRPG web image: PHP + Apache.
 #
-# PHP_VERSION defaults to the modernization target (8.3). The game needs PHP 7.4
-# or newer (Smarty 5), and until the bundled HTML Purifier is upgraded (#3) it
-# only runs on PHP 7.4:
-#   docker compose build --build-arg PHP_VERSION=7.4
+# PHP_VERSION defaults to 8.3. The game needs PHP 7.4 or newer:
+#   docker compose build --build-arg PHP_VERSION=8.2
 ARG PHP_VERSION=8.3
 FROM php:${PHP_VERSION}-apache
 
