@@ -17,15 +17,22 @@ class Install_Config extends InstallerFactory
 			//The prefix is put straight into SQL table names, so only allow safe characters
 			$prefix_ok = (preg_match('/^[A-Za-z0-9_]*$/', $dbprefix) === 1);
 			$error = 0;
+			$error_msg = '';
 
-			//test database connection.
+			//test database connection (the driver only connects on the first query).
 			try
 			{
-				$db = DbFactory::factory('mysql', $dbhost, $dbuser, $dbpass, $dbname);
+				if (!defined('DB_PREFIX')) define('DB_PREFIX', $dbprefix);
+				if (!defined('DEBUG_MODE')) define('DEBUG_MODE', 0);
+				if (!defined('SHOW_ERRORS')) define('SHOW_ERRORS', 0);
+				require_once LIB_DIR . '/const.errors.php';
+				$db = DbFactory::factory('pdo', $dbhost, $dbuser, $dbpass, $dbname, 'utf8mb4');
+				$db->execute('SELECT 1');
 			}
 			catch (DbException $e)
 			{
 				$error = 1;
+				$error_msg = ($e->getCode() == DATABASE_ERROR) ? 'Database "' . $dbname . '" does not exist.' : $e->getMessage();
 			}
 			if($error != 1 && $prefix_ok){
 				require_once("../lib/func.rand.php");
@@ -60,12 +67,14 @@ defined('IN_EZRPG') or exit;
   \$config_username - Username to login to server with
   \$config_password - Password to login to server with
   \$config_driver - Contains the database driver to use to connect to the database.
+  \$config_charset - Character set for the database connection.
 */
 \$config_server = '{$dbhost}';
 \$config_dbname = '{$dbname}';
 \$config_username = '{$dbuser}';
 \$config_password = '{$dbpass}';
-\$config_driver = 'mysql';
+\$config_driver = 'pdo';
+\$config_charset = 'utf8mb4';
 
 /*
   Constant:
@@ -108,6 +117,8 @@ CONF;
 		}
 		$this->header();
 		echo "<h2>Database Configuration</h2><br />\n";
+		if (!empty($error_msg))
+			echo '<p style="color:#c00"><strong>Could not connect:</strong> ', htmlspecialchars($error_msg), "</p>\n";
 		echo '<form method="post">';
 		echo '<label>Host</label>';
 		echo '<input type="text" name="dbhost" value="' . htmlspecialchars($dbhost, ENT_QUOTES) . '" />';
