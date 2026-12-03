@@ -24,11 +24,12 @@ Need some help? Check out the [ezRPG Forums - EN](http://www.ezrpgproject.net)
 
 1. [Download latest version of ezRPG](https://github.com/ezrpg/ezrpg-1.0.x.git).
 2. Visit yourgame.com/docs/index.html in your browser to read the documentation of the engine.
-3. Give read/write permission to:
+3. Requires PHP 7.4 or newer. Run `composer install` in the game folder to download the third-party libraries (Smarty) into `vendor/`. If your host has no shell access, run it locally and upload `vendor/` too.
+4. Give read/write permission to:
   * config.php
   * smarty/templates_c
-4. Before installing the engine - create an empty database.
-5. To set the engine to visit yourgame.com/install/ in your browser and follow the instructions.
+5. Before installing the engine - create an empty database.
+6. To set the engine to visit yourgame.com/install/ in your browser and follow the instructions.
 
 ## Running with Docker
 
@@ -41,13 +42,13 @@ docker compose up -d --build
 
 Then open http://localhost:8080/ and you'll be redirected to the installer. The database step is prefilled for the bundled MariaDB service: host `db`, plus the `DB_NAME` / `DB_USER` from `.env`. Enter `DB_PASSWORD` (default `ezrpg` if you have no `.env`).
 
-**PHP version:** the image defaults to PHP 8.3, the modernization target. The database layer is PHP 8 ready, but the bundled Smarty (#2) and HTML Purifier (#3) are not, so for now the game **only runs on PHP 5.6**:
+**PHP version:** the image defaults to PHP 8.3, the modernization target. The game needs PHP 7.4 or newer, and the bundled HTML Purifier (#3) still breaks on PHP 8, so for now the game **only runs on PHP 7.4**:
 
 ```sh
-PHP_VERSION=5.6 docker compose up -d --build   # or set PHP_VERSION=5.6 in .env
+PHP_VERSION=7.4 docker compose up -d --build   # or set PHP_VERSION=7.4 in .env
 ```
 
-The PHP 5.6 image installs packages from the archived Debian 9 repos with signature checks turned off (their keys have expired). Use it for local development only, never in production.
+The image runs `composer install` when it is built and again on startup, so `vendor/` is filled in even with the bind-mounted working copy.
 
 Notes:
 - The compose file bind-mounts the working copy, so code and template edits show up immediately. The installer writes `config.php` into the repo root (git-ignored). It holds your DB password and `SECRET_KEY`, so back it up.

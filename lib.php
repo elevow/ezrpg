@@ -26,9 +26,16 @@ require_once (LIB_DIR . '/const.errors.php');
 
 
 //External Libraries
-//HTML Purifier
+//HTML Purifier. The bundled version refuses to register its autoloader after
+//Composer's, so it has to be loaded first (until it moves to Composer, #3).
 require_once (EXT_DIR . '/htmlpurifier/HTMLPurifier.auto.php');
 require_once (EXT_DIR . '/htmlpurifier/HTMLPurifier/Filter/ExtractStyleBlocks.php');
-//Smarty
-require_once (EXT_DIR . '/smarty/Smarty.class.php');
+
+//Composer packages (Smarty). Run "composer install" in the game folder to create vendor/.
+if (!is_file(dirname(__FILE__) . '/vendor/autoload.php'))
+{
+    header('HTTP/1.1 500 Internal Server Error');
+    exit('ezRPG is missing its third-party libraries. Run <code>composer install</code> in the game folder.');
+}
+require_once (dirname(__FILE__) . '/vendor/autoload.php');
 ?>

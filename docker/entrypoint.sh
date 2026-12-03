@@ -8,6 +8,11 @@ mkdir -p smarty/templates_c
 chown www-data:www-data smarty/templates_c 2>/dev/null || true
 chmod u+rwx smarty/templates_c 2>/dev/null || true
 
+# With a bind mount the image's vendor/ is hidden by the host checkout, so make
+# sure the Composer packages are installed and match composer.lock. When they
+# already match this is a quick no-op.
+COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --no-interaction --no-progress --quiet
+
 # The installer writes config.php into the web root.
 if [ ! -f config.php ]; then
     chown www-data:www-data . 2>/dev/null || true

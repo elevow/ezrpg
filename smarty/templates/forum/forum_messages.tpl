@@ -55,7 +55,7 @@
 		
 	
 	
-	{if $firstMessage1->topic == ON}
+	{if $firstMessage1->topic == 'ON'}
 	
 	<span class="space"></span>
 	

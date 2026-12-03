@@ -49,11 +49,14 @@ $purifier = new HTMLPurifier($purifier_config);
 
 
 //Smarty
-$tpl = new Smarty();
-$tpl->template_dir = CUR_DIR . '/smarty/templates/';
-$tpl->compile_dir  = CUR_DIR . '/smarty/templates_c/';
-$tpl->config_dir   = CUR_DIR . '/smarty/configs/';
-$tpl->cache_dir    = CUR_DIR . '/smarty/cache/';
+$tpl = new \Smarty\Smarty();
+$tpl->setTemplateDir(CUR_DIR . '/smarty/templates/');
+$tpl->setCompileDir(CUR_DIR . '/smarty/templates_c/');
+$tpl->setConfigDir(CUR_DIR . '/smarty/configs/');
+$tpl->setCacheDir(CUR_DIR . '/smarty/cache/');
+//Templates read variables that are often unassigned (e.g. $GET_MSG). Smarty 3
+//treated those as empty; keep that instead of a warning on every page.
+$tpl->muteUndefinedOrNullWarnings();
 
 //Initialize $player
 $player = 0;

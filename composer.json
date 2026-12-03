@@ -1,0 +1,17 @@
+{
+    "name": "ezrpg/ezrpg",
+    "description": "ezRPG, a browser-based RPG engine",
+    "type": "project",
+    "license": "GPL-3.0-only",
+    "require": {
+        "php": ">=7.4",
+        "smarty/smarty": "^5.4"
+    },
+    "config": {
+        "platform": {
+            "php": "7.4.33"
+        },
+        "sort-packages": true,
+        "optimize-autoloader": true
+    }
+}
