@@ -60,6 +60,9 @@ $tpl->setCacheDir(CUR_DIR . '/smarty/cache/');
 //treated those as empty; keep that instead of a warning on every page.
 $tpl->muteUndefinedOrNullWarnings();
 
+//Token for forms that change data, see lib/func.csrf.php
+$tpl->assign('CSRF_TOKEN', csrfToken());
+
 //Initialize $player
 $player = 0;
 
