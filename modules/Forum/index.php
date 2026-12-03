@@ -6,6 +6,7 @@ defined('IN_EZRPG') or exit;
 
 //  Funktion zum Einbinden von URLs
 function do_bbcode_url ($action, $attributes, $content, $params, $node_object) {
+    $content = (string) $content; // null while the parser validates the tag
     if (!isset ($attributes['default'])) {
         $url = $content;
         $text = htmlspecialchars ($content);
@@ -27,6 +28,7 @@ function do_bbcode_url ($action, $attributes, $content, $params, $node_object) {
 
 // Funktion zum Einbinden von Bildern
 function do_bbcode_img ($action, $attributes, $content, $params, $node_object) {
+    $content = (string) $content; // null while the parser validates the tag
     if ($action == 'validate') {
         if (substr ($content, 0, 5) == 'data:' || substr ($content, 0, 5) == 'file:'
           || substr ($content, 0, 11) == 'javascript:' || substr ($content, 0, 4) == 'jar:') {
