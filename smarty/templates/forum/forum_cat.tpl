@@ -25,7 +25,7 @@ Existing Themes:{$count[$forumCats1->id]}
 {if $count[$forumCats1->id] > 0}
 <td>
 The Last Entry: 
-{if {$topid[$forumCats1->id]} > 0}
+{if $topid[$forumCats1->id] > 0}
 <a href="index.php?mod=Forum&act=read&id={$topid[$forumCats1->id]}">GoTO</a>
 {/if}
 </br>

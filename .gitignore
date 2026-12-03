@@ -60,3 +60,6 @@ Temporary Items
 
 # Local Docker overrides
 .env
+
+# Composer packages (run "composer install")
+/vendor/
