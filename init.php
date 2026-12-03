@@ -14,7 +14,6 @@ define('CUR_DIR', realpath(dirname(__FILE__)));
 define('MOD_DIR', CUR_DIR . '/modules');
 define('ADMIN_DIR', CUR_DIR . '/admin');
 define('LIB_DIR', CUR_DIR . '/lib');
-define('EXT_DIR', LIB_DIR . '/ext');
 define('HOOKS_DIR', CUR_DIR . '/hooks');
 
 require_once CUR_DIR . '/config.php';
@@ -45,6 +44,9 @@ $purifier_config->set('HTML.Allowed', 'b,a[href],i,br,em,strong,ul,li');
 $purifier_config->set('URI.Base', $_SERVER['DOCUMENT_ROOT']);
 $purifier_config->set('URI.MakeAbsolute', true);
 $purifier_config->set('URI.DisableExternal', true);
+//Don't write definition cache files into vendor/. Only short messages are
+//purified, so building the definition on each use is cheap.
+$purifier_config->set('Cache.DefinitionImpl', null);
 $purifier = new HTMLPurifier($purifier_config);
 
 

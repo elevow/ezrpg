@@ -5,6 +5,7 @@
     "license": "GPL-3.0-only",
     "require": {
         "php": ">=7.4",
+        "ezyang/htmlpurifier": "^4.18",
         "smarty/smarty": "^5.4"
     },
     "config": {
