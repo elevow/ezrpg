@@ -31,6 +31,16 @@ Need some help? Check out the [ezRPG Forums - EN](http://www.ezrpgproject.net)
 5. Before installing the engine - create an empty database.
 6. To set the engine to visit yourgame.com/install/ in your browser and follow the instructions.
 
+### Upgrading an existing game
+
+Passwords are now stored with PHP's `password_hash()` instead of salted SHA-1. Existing players don't need to do anything: their password is re-hashed the next time they log in. The `players.password` column has to grow from `VARCHAR(40)` to `VARCHAR(255)` for this, which the game does by itself the first time it saves a new hash. If your database user isn't allowed to `ALTER` tables, run this once yourself (change `ezrpg_` to your table prefix):
+
+```sql
+ALTER TABLE `ezrpg_players` MODIFY `password` VARCHAR(255) DEFAULT NULL;
+```
+
+Until the column is widened, existing players can still log in, but registering and changing passwords are refused, and the PHP error log says why.
+
 ## Running with Docker
 
 Requires Docker with Compose v2.

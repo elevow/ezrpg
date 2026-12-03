@@ -40,17 +40,23 @@ class Module_Login extends Base_Module
         $query = $this->db->execute('SELECT `id`, `username`, `password`, `secret_key` FROM `<ezrpg>players` WHERE `username`=?', array($username));
         if ($this->db->numRows($query) == 0)
         {
+            //Spend as long as a real password check, so response times don't reveal which usernames exist
+            hashPassword($password);
             $errors[] = 'Please check your username/password!';
             $error = 1;
         }
         else
         {
             $player = $this->db->fetch($query);
-            $check = sha1($player->secret_key . $password . SECRET_KEY);
-            if ($check != $player->password)
+            if (!checkPassword($password, $player->password, $player->secret_key))
             {
                 $errors[] = 'Please check your username/password!';
                 $error = 1;
+            }
+            else if (passwordNeedsUpgrade($player->password))
+            {
+                //Old SHA-1 hash (or an outdated algorithm): store a new hash now that we know the password
+                savePassword($this->db, $player->id, $password);
             }
         }
         

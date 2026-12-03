@@ -138,7 +138,14 @@ class Module_Register extends Base_Module
             $errors[] = 'You didn\'t enter the correct verification code!';
             $error = 1;
         }
-		
+
+        //Older games have a players.password column too short for new hashes; widen it first
+        if ($error == 0 && !preparePasswordColumn($this->db))
+        {
+            $errors[] = 'Registration is not available right now. Please contact the game administrator.';
+            $error = 1;
+        }
+
         //verify_code must NOT be used again.
         session_unset();
         session_destroy();
@@ -151,8 +158,7 @@ class Module_Register extends Base_Module
             //Add new user to database
             $insert['username'] = $_POST['username'];
             $insert['email'] = $_POST['email'];
-            $insert['secret_key'] = createKey(16);
-            $insert['password'] = sha1($insert['secret_key'] . $_POST['password'] . SECRET_KEY);
+            $insert['password'] = hashPassword($_POST['password']);
             $insert['registered'] = time();
             $insert['sex'] = $_POST['sex'];
             $insert['lang'] = (isset($_POST['lang']) && in_array($_POST['lang'], array('english', 'deutsch', 'russian'), true)) ? $_POST['lang'] : 'english';

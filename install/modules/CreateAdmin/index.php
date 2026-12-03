@@ -27,6 +27,7 @@ class Install_CreateAdmin extends InstallerFactory
 			{
 				require_once "../config.php";
 				require_once "../lib/func.rand.php";
+				require_once "../lib/func.password.php";
 				try
 				{
 					$db = DbFactory::factory($config_driver, $config_server, $config_username, $config_password, $config_dbname, isset($config_charset) ? $config_charset : null);
@@ -36,11 +37,18 @@ class Install_CreateAdmin extends InstallerFactory
 					$e->__toString();
 				}
 
-				$secret_key = createKey(16);
+				//A players table left from an older install may still have the short password column
+				if (!preparePasswordColumn($db))
+				{
+					$this->header();
+					echo "<p><strong>The players.password column is too short for password hashes and could not be changed.</strong> Run <code>ALTER TABLE `" . htmlspecialchars(DB_PREFIX) . "players` MODIFY `password` VARCHAR(255) DEFAULT NULL;</code> and try again.</p>\n";
+					$this->footer();
+					exit;
+				}
+
 				$insert['username'] = $username;
-				$insert['password'] = sha1($secret_key . $password . SECRET_KEY);
+				$insert['password'] = hashPassword($password);
 				$insert['email'] = $email;
-				$insert['secret_key'] = $secret_key;
 				$insert['registered'] = time();
 				$insert['rank'] = 10;
 				$db->insert('<ezrpg>players', $insert);

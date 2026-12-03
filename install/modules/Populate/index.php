@@ -16,7 +16,7 @@ class Install_Populate extends InstallerFactory
 CREATE TABLE IF NOT EXISTS `<ezrpg>players` (
   `id` int(11) unsigned NOT NULL auto_increment,
   `username` varchar(30) default NULL,
-  `password` varchar(40) default NULL,
+  `password` varchar(255) default NULL,
   `email` varchar(255) default NULL,
   `secret_key` text,
   `rank` smallint(5) unsigned NOT NULL default '1',

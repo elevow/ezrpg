@@ -43,8 +43,7 @@ class Module_AccountSettings extends Base_Module
         }
         else
         {
-            $check = sha1($this->player->secret_key . $_POST['current_password'] . SECRET_KEY);
-            if ($check != $this->player->password)
+            if (!checkPassword($_POST['current_password'], $this->player->password, $this->player->secret_key))
             {
                 $msg = $_SESSION['The_password_you_entered_does_not_match_this_account_s_password'];
             }
@@ -58,9 +57,10 @@ class Module_AccountSettings extends Base_Module
             }
             else
             {
-                $new_password = sha1($this->player->secret_key . $_POST['new_password2'] . SECRET_KEY);
-                $this->db->execute('UPDATE `<ezrpg>players` SET `password`=? WHERE `id`=?', array($new_password, $this->player->id));
-                $msg = $_SESSION['You_have_changed_your_password'];
+                if (savePassword($this->db, $this->player->id, $_POST['new_password2']))
+                    $msg = $_SESSION['You_have_changed_your_password'];
+                else
+                    $msg = 'Your password could not be changed. Please contact the game administrator.';
             }
         }
         
