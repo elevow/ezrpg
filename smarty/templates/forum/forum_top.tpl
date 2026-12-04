@@ -20,7 +20,7 @@
     <td>
     <a href="index.php?mod=Forum&act=read&id={$forumTops1->id}" title="Read" \>Read</a> 
     
-    {if $player->username == $forumTops1->starter}
+    {if $player->username == $forumTops1->starter || $player->rank >= 5}
     </br>
     <a href="index.php?mod=Forum&act=deltopic&id={$forumTops1->id}" title="Del" \>Del</a>
    

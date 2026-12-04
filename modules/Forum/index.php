@@ -428,49 +428,64 @@ $top = $this->db->fetchRow('SELECT * FROM `<ezrpg>forum_top` WHERE `id`=?', arra
 		}
 	}
 	
-	private function deltopic()
-    {
+	/*
+	  Loads the topic named by $_GET['id'] for a moderation action (delete, mode
+	  switch). Only the player who started the topic, or staff (rank 5 and up, as
+	  for the admin panel), may change it. Anyone else is redirected with an error.
+	*/
+	private function topicForChange()
+	{
+		$id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
+		$top = $this->db->fetchRow('SELECT `id`, `id_cat`, `starter` FROM `<ezrpg>forum_top` WHERE `id`=?', array($id));
 
-    
-            $query = $this->db->execute('DELETE FROM `<ezrpg>forum_top` WHERE `id`=?', array($_GET['id']));
-            $query = $this->db->execute('DELETE FROM `<ezrpg>forum_mes` WHERE `id_top`=?', array($_GET['id']));
-            
-            
-            $msg = 'You have deleted the Topic and message';
-            header('Location: index.php?mod=forum&act=cat&msg=' . urlencode($msg));
-            exit;
-        
-    	    	
-    }
-    
-   private function topicon()
-   {
-   $topic= "ON";
-   $update = $this->db->execute('UPDATE `<ezrpg>forum_top` SET `topic`=? WHERE `id`=?', array($topic, $_GET['id']));     
- 
-   
-   if ($update == true)
-   {
-    header('Location:' . $_SERVER['HTTP_REFERER']);  //ruft die letzte seite wieder auf
-   }
- 
-   }
- 
-   private function topicoff()
-   {
-   $topic= "OFF";
-   $update = $this->db->execute('UPDATE `<ezrpg>forum_top` SET `topic`=? WHERE `id`=?', array($topic, $_GET['id']));     
-   
-   if ($update == true)
-   {
-   header('Location:' . $_SERVER['HTTP_REFERER']);  //ruft die letzte seite wieder auf	
-   }
- 
-   }  
-   
-	
-	
-	
+		if (!$top)
+		{
+			header('Location: index.php?mod=Forum&msg=' . urlencode('That topic does not exist.'));
+			exit;
+		}
+
+		if ($top->starter !== $this->player->username && (int) $this->player->rank < 5)
+		{
+			header('Location: index.php?mod=Forum&act=cat&id=' . (int) $top->id_cat . '&msg=' . urlencode('You can only change topics you started.'));
+			exit;
+		}
+
+		return $top;
+	}
+
+	private function deltopic()
+	{
+		$top = $this->topicForChange();
+
+		$this->db->execute('DELETE FROM `<ezrpg>forum_mes` WHERE `id_top`=?', array($top->id));
+		$this->db->execute('DELETE FROM `<ezrpg>forum_top` WHERE `id`=?', array($top->id));
+
+		$msg = 'You have deleted the topic and its messages.';
+		header('Location: index.php?mod=Forum&act=cat&id=' . (int) $top->id_cat . '&msg=' . urlencode($msg));
+		exit;
+	}
+
+	private function topicon()
+	{
+		$this->setTopicMode('ON');
+	}
+
+	private function topicoff()
+	{
+		$this->setTopicMode('OFF');
+	}
+
+	//ON: players can reply. OFF: read only.
+	private function setTopicMode($mode)
+	{
+		$top = $this->topicForChange();
+
+		$this->db->execute('UPDATE `<ezrpg>forum_top` SET `topic`=? WHERE `id`=?', array($mode, $top->id));
+
+		header('Location: index.php?mod=Forum&act=cat&id=' . (int) $top->id_cat);
+		exit;
+	}
+
 }
 
 ?>
