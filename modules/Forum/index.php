@@ -332,6 +332,19 @@ $message = $bbcode->parse ($message);
     {
 		if(isset($_POST['addReply']))
 		{
+			$top = $this->db->fetchRow('SELECT `id`, `id_cat`, `topic` FROM `<ezrpg>forum_top` WHERE `id`=?', array(isset($_GET['id']) ? (int) $_GET['id'] : 0));
+			if (!$top)
+			{
+				header('Location: index.php?mod=Forum&msg=' . urlencode('That topic does not exist.'));
+				exit;
+			}
+			//Locked topics hide the reply form; refuse replies sent anyway
+			if ($top->topic != 'ON')
+			{
+				header('Location: index.php?mod=Forum&act=read&id=' . (int) $top->id . '&msg=' . urlencode('This topic is closed for replies.'));
+				exit;
+			}
+
 			if(! isset($_POST['reply']) OR EMPTY ($_POST['reply']))
 			{
 				$msg = 'You need to fillout a reply!';
@@ -409,7 +422,6 @@ $message = $bbcode->parse ($message);
 
 
 				
-$top = $this->db->fetchRow('SELECT * FROM `<ezrpg>forum_top` WHERE `id`=?', array($_GET['id']));
         
 
 
