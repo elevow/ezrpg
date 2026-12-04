@@ -18,7 +18,8 @@ defined('IN_EZRPG') or exit;
 */
 function isUsername($username)
 {
-    if (strlen($username) < 3)
+    //players.username is VARCHAR(30); longer names would be cut short
+    if (strlen($username) < 3 || strlen($username) > 30)
         return false;
     if (!preg_match("/^[_a-zA-Z0-9]+$/", $username))
         return false;

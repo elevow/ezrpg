@@ -41,6 +41,15 @@ ALTER TABLE `ezrpg_players` MODIFY `password` VARCHAR(255) DEFAULT NULL;
 
 Until the column is widened, existing players can still log in, but registering and changing passwords are refused, and the PHP error log says why.
 
+The forum stored the names of topic starters and reply authors in 15 characters, so longer usernames were cut short and those players couldn't delete or lock their own topics. New games get 30 characters, the same as usernames. For an existing game, run:
+
+```sql
+ALTER TABLE `ezrpg_forum_top` MODIFY `starter` VARCHAR(30) NOT NULL;
+ALTER TABLE `ezrpg_forum_mes` MODIFY `poster` VARCHAR(30) NOT NULL;
+```
+
+Names that were already cut short stay that way; only new posts get the full name.
+
 ## Running with Docker
 
 Requires Docker with Compose v2.

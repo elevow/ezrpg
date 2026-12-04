@@ -40,7 +40,7 @@ CREATE TABLE IF NOT EXISTS `<ezrpg>forum_mes` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `id_top` int(11) NOT NULL,
   `id_cat` int(11) NOT NULL,
-  `poster` varchar(15) NOT NULL,
+  `poster` varchar(30) NOT NULL,
   `message` text NOT NULL,
   `date` int(11) NOT NULL,
   PRIMARY KEY (`id`)
@@ -52,7 +52,7 @@ QUERY;
 CREATE TABLE IF NOT EXISTS `<ezrpg>forum_top` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `id_cat` int(11) NOT NULL,
-  `starter` varchar(15) NOT NULL,
+  `starter` varchar(30) NOT NULL,
   `title` varchar(60) NOT NULL,
   `message` text NOT NULL,
   `date` int(11) NOT NULL,
