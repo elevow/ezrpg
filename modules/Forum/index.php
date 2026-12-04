@@ -140,20 +140,22 @@ class Module_Forum extends Base_Module
         $daten1 = $this->db->fetchRow('SELECT * FROM `<ezrpg>forum_mes` WHERE `id_cat`=? ORDER BY `date` DESC', array($b->id));
         $daten2 = $this->db->fetchRow('SELECT * FROM `<ezrpg>forum_top` WHERE `id_cat`=? ORDER BY `date` DESC', array($b->id));
         
-        if($daten1 == True)
+        //The newer of the last reply and the last new topic; nothing for an empty category
+        if ($daten1 && (!$daten2 || $daten1->date >= $daten2->date))
         {
-        $data[$b->id] = $daten1->date;
-        $owner[$b->id] = $daten1->poster;
-        $topid[$b->id] = $daten2->id;
-        $title[$b->id] = $daten2->title;
+            $replyTop = $this->db->fetchRow('SELECT `id`, `title` FROM `<ezrpg>forum_top` WHERE `id`=?', array($daten1->id_top));
+            $data[$b->id] = $daten1->date;
+            $owner[$b->id] = $daten1->poster;
+            $topid[$b->id] = $replyTop ? $replyTop->id : 0;
+            $title[$b->id] = $replyTop ? $replyTop->title : '';
         }
-        else
+        else if ($daten2)
         {
-        $data[$b->id] = $daten2->date;
-        $owner[$b->id] = $daten2->starter;
-        $topid[$b->id] = $daten2->id;
-        $title[$b->id] = $daten2->title;
-	    }
+            $data[$b->id] = $daten2->date;
+            $owner[$b->id] = $daten2->starter;
+            $topid[$b->id] = $daten2->id;
+            $title[$b->id] = $daten2->title;
+        }
         
         
         }
