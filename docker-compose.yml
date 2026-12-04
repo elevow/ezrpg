@@ -20,6 +20,17 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    # Healthy once Apache serves the game: the startup composer install has
+    # finished and PHP runs. Before install, / redirects to the installer (302),
+    # which counts as healthy; after install a broken page (5xx) does not.
+    # Lets `docker compose up -d --wait` return only when the game answers.
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+      start_interval: 2s
     restart: unless-stopped
 
   db:

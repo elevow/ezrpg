@@ -52,6 +52,10 @@ class DbException extends Exception
               break;
         }
 
+        //An error status, so proxies and the Docker health check see the failure
+        if (!headers_sent())
+            http_response_code(($this->code == SERVER_ERROR) ? 503 : 500);
+
         $trace = nl2br($this->getTraceAsString());
         $this_class = __CLASS__;
 

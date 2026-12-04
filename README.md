@@ -56,10 +56,10 @@ Requires Docker with Compose v2.
 
 ```sh
 cp .env.example .env        # optional: change ports, credentials, PHP version
-docker compose up -d --build
+docker compose up -d --build --wait
 ```
 
-Then open http://localhost:8080/ and you'll be redirected to the installer. The database step is prefilled for the bundled MariaDB service: host `db`, plus the `DB_NAME` / `DB_USER` from `.env`. Enter `DB_PASSWORD` (default `ezrpg` if you have no `.env`).
+`--wait` returns once both services report healthy, meaning the game answers on its port (the first start takes a little longer while Composer checks the libraries). `docker compose ps` shows the health of each service. Then open http://localhost:8080/ and you'll be redirected to the installer. The database step is prefilled for the bundled MariaDB service: host `db`, plus the `DB_NAME` / `DB_USER` from `.env`. Enter `DB_PASSWORD` (default `ezrpg` if you have no `.env`).
 
 **PHP version:** the image defaults to PHP 8.3. The game needs PHP 7.4 or newer; to try another version:
 
