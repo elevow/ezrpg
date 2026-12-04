@@ -70,6 +70,7 @@
 	
 	<h1>Reply</h1>
 	<form method="POST" action="index.php?mod=Forum&act=addReply&id={$firstMessage1->id}">
+	<input type="hidden" name="csrf_token" value="{$CSRF_TOKEN|escape}" />
 		<textarea name="reply" rows="7" cols="40" \></textarea><br /><br />
 		<input type="submit" name="addReply" value="Add Reply" \>
 		

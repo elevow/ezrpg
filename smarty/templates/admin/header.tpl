@@ -27,7 +27,7 @@
 	<li><a href="index.php?mod=Members">Members</a></li>
         <li><a href="../docs/index.html" target="_blank">Docs</a></li>
 	<li><a href="../index.php">Back</a></li>
-	<li><a href="../index.php?mod=Logout">Log Out</a></li>
+	<li><a href="../index.php?mod=Logout&amp;token={$CSRF_TOKEN|escape}">Log Out</a></li>
 	</ul>
 </div>
 

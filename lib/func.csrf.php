@@ -7,10 +7,11 @@ defined('IN_EZRPG') or exit;
   Per-session tokens that protect state-changing forms from cross-site request forgery.
 
   Every form that changes data should be sent by POST and include the token:
-  > <input type="hidden" name="csrf_token" value="{$CSRF_TOKEN}" />
+  > <input type="hidden" name="csrf_token" value="{$CSRF_TOKEN|escape}" />
 
-  and the handler should check it before doing anything:
-  > if (!checkCsrf()) { ...reject... }
+  index.php and admin/index.php reject any POST without a valid token. Actions
+  that change data must only run on POST; a handler can enforce both with:
+  > requireCsrf('index.php?mod=MyModule');
 */
 
 /*
@@ -36,6 +37,24 @@ function csrfToken()
 }
 
 /*
+  Function: checkCsrfToken
+  Checks a submitted value against this session's CSRF token.
+
+  Parameters:
+  $token - The submitted token.
+
+  Returns:
+  True if the token matches, otherwise false.
+*/
+function checkCsrfToken($token)
+{
+    if (!is_string($token) || empty($_SESSION['csrf_token']))
+        return false;
+
+    return hash_equals($_SESSION['csrf_token'], $token);
+}
+
+/*
   Function: checkCsrf
   Checks that a request is a POST carrying this session's CSRF token.
 
@@ -53,9 +72,28 @@ function checkCsrf($token = null)
     if ($token === null)
         $token = isset($_POST['csrf_token']) ? $_POST['csrf_token'] : '';
 
-    if (!is_string($token) || empty($_SESSION['csrf_token']))
-        return false;
+    return checkCsrfToken($token);
+}
 
-    return hash_equals($_SESSION['csrf_token'], $token);
+/*
+  Function: requireCsrf
+  Stops the request unless it is a POST with this session's CSRF token, and
+  redirects with an error message. Call it before changing any data.
+
+  index.php and admin/index.php already call it for every POST, so a module
+  only needs it for actions that must not run from a plain link (GET).
+
+  Parameters:
+  $redirect - Where to send the player if the check fails.
+*/
+function requireCsrf($redirect = 'index.php')
+{
+    if (checkCsrf())
+        return;
+
+    $msg = 'That request could not be verified. Please try again.';
+    $sep = (strpos($redirect, '?') === false) ? '?' : '&';
+    header('Location: ' . $redirect . $sep . 'msg=' . urlencode($msg));
+    exit;
 }
 ?>

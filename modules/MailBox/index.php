@@ -64,7 +64,7 @@ class Module_MailBox extends Base_Module
     private function delete()
     {
     	//Deleting changes data, so only accept a POST from our own form
-    	$this->requireCsrf();
+    	requireCsrf('index.php?mod=MailBox');
 
     	if (!isset($_POST['id']))
     	{
@@ -124,7 +124,7 @@ class Module_MailBox extends Base_Module
     
     private function send()
     {
-    	$this->requireCsrf();
+    	requireCsrf('index.php?mod=MailBox');
 
     	if (!isset($_POST['to']))
     	{
@@ -182,7 +182,7 @@ class Module_MailBox extends Base_Module
    	
    	private function deleteall()
    	{
-   			$this->requireCsrf();
+   			requireCsrf('index.php?mod=MailBox');
    			$this->db->execute('DELETE FROM `<ezrpg>mail` WHERE `to`=?', array($this->player->username));
         	$msg="All Messages Deleted";
         	Header("Location: index.php?mod=MailBox&msg=" . urlencode($msg));
@@ -193,16 +193,6 @@ class Module_MailBox extends Base_Module
    	  Rejects the request unless it is a POST with this session's CSRF token,
    	  so other sites can't trigger actions like delete just by linking to them.
    	*/
-   	private function requireCsrf()
-   	{
-   		if (!checkCsrf())
-   		{
-   			$msg = 'That request could not be verified. Please try again.';
-   			Header('Location: index.php?mod=MailBox&msg=' . urlencode($msg));
-   			exit;
-   		}
-   	}
-
    	/*
    	  Older versions stored mail with strip_tags() and newlines turned into
    	  literal <br /> tags. Turn those back into newlines so the templates can

@@ -31,10 +31,6 @@ class Admin_Members extends Base_Module
             {
                 $this->unbanMember();
             }            
-            else if ($_GET['act'] == 'jail')
-            {
-                $this->jailMember();
-            }            
             else if ($_GET['act'] == 'ban_forum')
             {
                 $this->ban_forumMember();
@@ -348,37 +344,4 @@ class Admin_Members extends Base_Module
             exit;
         }
     }
-
-    private function jailMember()
-    {
-        $member = $this->db->fetchRow('SELECT `id`, `username` FROM `<ezrpg>players` WHERE `id`=?', array($_GET['id']));
-        
-        if ($member == false)
-        {
-            header('Location: index.php?mod=Members');
-            exit;
-        }
-        
-        if ($member->id == $this->player->id)
-        {
-            //Cannot delete self
-            $msg = 'You cannot ban yourself!';
-            header('Location: index.php?mod=Members&msg=' . urlencode($msg));
-            exit;
-        }
-        
-        if (!isset($_POST['confirm']))
-        {
-            $this->tpl->assign('member', $member);
-            $this->tpl->display('admin/members/members_jail.tpl');
-            exit;
-        }
-        else
-        {
-            $query = $this->db->execute('UPDATE `<ezrpg>players` SET `ban` = 1 WHERE `id`=?', array($member->id));
-            $msg = 'You have ban <strong>' . $member->username . '</strong>.';
-            header('Location: index.php?mod=Members&msg=' . urlencode($msg));
-            exit;
-        }
-    }       
 }

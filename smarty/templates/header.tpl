@@ -49,7 +49,7 @@
 	{if $player->rank >= 5}
 	<li><a href="admin/index.php">{$LANGUAGE_SYS_Admin}</a></li>
 	{/if}
-	<li><a href="index.php?mod=Logout">{$LANGUAGE_SYS_Logout}</a></li>
+	<li><a href="index.php?mod=Logout&amp;token={$CSRF_TOKEN|escape}">{$LANGUAGE_SYS_Logout}</a></li>
 	{else}
 	<li><a href="index.php">Home</a></li>
 	<li><a href="index.php?mod=Register">Register</a></li>

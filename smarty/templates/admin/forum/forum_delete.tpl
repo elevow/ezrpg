@@ -10,6 +10,7 @@ Are you sure you want to delete <strong>{$cat->title}</strong>?</br>
 </p>
 
 <form method="post" action="index.php?mod=forum&act=delete&id={$cat->id}">
+<input type="hidden" name="csrf_token" value="{$CSRF_TOKEN|escape}" />
 
 <input type="submit" name="confirm" value="Delete" />
 

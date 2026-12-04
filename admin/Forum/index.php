@@ -165,7 +165,7 @@ $query = $this->db->execute('UPDATE `<ezrpg>forum_cat` SET `title`=?, `descripti
             //mes
             $query = $this->db->execute('DELETE FROM `<ezrpg>forum_mes` WHERE `id_cat`=?', array($cat->id));
             
-            $msg = 'You have deleted <strong>' . $objekte->username . '</strong>';
+            $msg = 'You have deleted the category <strong>' . htmlspecialchars($cat->title) . '</strong>.';
             header('Location: index.php?mod=Forum&msg=' . urlencode($msg));
             exit;
         }

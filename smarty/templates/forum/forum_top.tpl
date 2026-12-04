@@ -22,19 +22,13 @@
     
     {if $player->username == $forumTops1->starter || $player->rank >= 5}
     </br>
-    <a href="index.php?mod=Forum&act=deltopic&id={$forumTops1->id}" title="Del" \>Del</a>
-   
+    <form method="post" action="index.php?mod=Forum&amp;act=deltopic&amp;id={$forumTops1->id}" class="link-form"><input type="hidden" name="csrf_token" value="{$CSRF_TOKEN|escape}" /><input type="submit" value="Del" title="Del" /></form>
     </br>
-    
     {if $forumTops1->topic == 'ON'}
-	<a href="index.php?mod=Forum&act=topicoff&id={$forumTops1->id}">
-	Topic Schreibmodus
-	</a>
-	{else}
-	<a href="index.php?mod=Forum&act=topicon&id={$forumTops1->id}">
-	Topic Lesemodus
-	</a>
-	{/if}
+    <form method="post" action="index.php?mod=Forum&amp;act=topicoff&amp;id={$forumTops1->id}" class="link-form"><input type="hidden" name="csrf_token" value="{$CSRF_TOKEN|escape}" /><input type="submit" value="Topic Schreibmodus" /></form>
+    {else}
+    <form method="post" action="index.php?mod=Forum&amp;act=topicon&amp;id={$forumTops1->id}" class="link-form"><input type="hidden" name="csrf_token" value="{$CSRF_TOKEN|escape}" /><input type="submit" value="Topic Lesemodus" /></form>
+    {/if}
     
     {/if}
     </td>

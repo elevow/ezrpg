@@ -15,6 +15,7 @@ Welcome to demo ezRPG engine! Login now!
 
 <div class="right">
 <form method="post" action="index.php?mod=Login">
+<input type="hidden" name="csrf_token" value="{$CSRF_TOKEN|escape}" />
 <label>Username</label>
 <input type="text" name="username" />
 

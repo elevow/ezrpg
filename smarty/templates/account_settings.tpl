@@ -9,6 +9,7 @@
 </p>
 
 <form method="post" action="index.php?mod=AccountSettings">
+<input type="hidden" name="csrf_token" value="{$CSRF_TOKEN|escape}" />
 
 <label>{$LANGUAGE_Current_Password}</label>
 <input type="password" size="40" name="current_password" autocomplete="off" />
@@ -30,6 +31,7 @@
 </p>
 <label>{$LANGUAGE_Select_your_language}</label>
 <form method="post" action="index.php?mod=AccountSettings">
+<input type="hidden" name="csrf_token" value="{$CSRF_TOKEN|escape}" />
 <select name="selection">
 {foreach from=$language item=lang}
   <option value="{$lang->name}">{$lang->name}</option>

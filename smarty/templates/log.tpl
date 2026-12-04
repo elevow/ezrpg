@@ -2,6 +2,7 @@
 
 {if $logs}
 	<form method="post" action="index.php?mod=EventLog&act=clear">
+	<input type="hidden" name="csrf_token" value="{$CSRF_TOKEN|escape}" />
 	<input type="submit" value="{$LANGUAGE_Clear_Messages}" />
 	</form>
 

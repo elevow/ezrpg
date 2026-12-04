@@ -4,6 +4,7 @@
 
 
 <form method="post" enctype="multipart/form-data" action="index.php?mod=forum&act=edit&id={$cat->id}">
+<input type="hidden" name="csrf_token" value="{$CSRF_TOKEN|escape}" />
 
 <div align="center">
 

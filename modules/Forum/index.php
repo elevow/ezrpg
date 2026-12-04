@@ -455,6 +455,8 @@ $top = $this->db->fetchRow('SELECT * FROM `<ezrpg>forum_top` WHERE `id`=?', arra
 
 	private function deltopic()
 	{
+		//Must be a POST with the CSRF token, not a plain link
+		requireCsrf('index.php?mod=Forum');
 		$top = $this->topicForChange();
 
 		$this->db->execute('DELETE FROM `<ezrpg>forum_mes` WHERE `id_top`=?', array($top->id));
@@ -478,6 +480,8 @@ $top = $this->db->fetchRow('SELECT * FROM `<ezrpg>forum_top` WHERE `id`=?', arra
 	//ON: players can reply. OFF: read only.
 	private function setTopicMode($mode)
 	{
+		//Must be a POST with the CSRF token, not a plain link
+		requireCsrf('index.php?mod=Forum');
 		$top = $this->topicForChange();
 
 		$this->db->execute('UPDATE `<ezrpg>forum_top` SET `topic`=? WHERE `id`=?', array($mode, $top->id));

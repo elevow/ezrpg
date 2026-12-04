@@ -15,6 +15,10 @@ $default_mod = 'Index';
 
 $module_name = ( (isset($_GET['mod']) && ctype_alnum($_GET['mod'])) ? $_GET['mod'] : $default_mod );
 
+//Every form must send this session's CSRF token, see lib/func.csrf.php
+if ($_SERVER['REQUEST_METHOD'] === 'POST')
+    requireCsrf('index.php?mod=' . $module_name);
+
 //Admin header hook
 $module_name = $hooks->run_hooks('admin_header', $module_name);
 

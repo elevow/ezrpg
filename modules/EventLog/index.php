@@ -41,6 +41,9 @@ class Module_EventLog extends Base_Module
     */
     private function clear()
     {
+        //Must be a POST with the CSRF token, not a plain link
+        requireCsrf('index.php?mod=EventLog');
+
         $query = $this->db->execute('DELETE FROM `<ezrpg>player_log` WHERE `player`=?', array($this->player->id));
         
         $msg = 'You have cleared your event log!';

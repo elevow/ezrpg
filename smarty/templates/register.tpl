@@ -7,6 +7,7 @@ Want to join game? Fill a form below to be registered!
 </p>
 
 <form method="POST" action="index.php?mod=Register">
+<input type="hidden" name="csrf_token" value="{$CSRF_TOKEN|escape}" />
 <table width="100%">
  <tr>
    <td>

@@ -4,6 +4,7 @@
 
 
 <form method="POST" action="index.php?mod=Forum&act=addTopic">
+<input type="hidden" name="csrf_token" value="{$CSRF_TOKEN|escape}" />
 
 <div class="left" align="center">
 

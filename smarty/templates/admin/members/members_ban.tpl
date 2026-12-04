@@ -7,6 +7,7 @@ Are you sure you want to ban <strong>{$member->username}</strong>?
 </p>
 
 <form method="post" action="index.php?mod=Members&act=ban&id={$member->id}">
+<input type="hidden" name="csrf_token" value="{$CSRF_TOKEN|escape}" />
 
 <input type="submit" name="confirm" value="Ban" />
 

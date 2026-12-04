@@ -14,6 +14,13 @@ class Module_Logout extends Base_Module
     */
     public function __construct(&$db, &$tpl, &$player=0)
     {
+        //The Logout link carries the CSRF token, so other sites can't log players out
+        if (!checkCsrfToken(isset($_GET['token']) ? $_GET['token'] : null))
+        {
+            header('Location: index.php');
+            exit;
+        }
+
         endSession();
 
         global $hooks;

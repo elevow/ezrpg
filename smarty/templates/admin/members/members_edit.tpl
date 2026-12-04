@@ -3,6 +3,7 @@
 <h1>Edit Member</h1>
 
 <form method="post" action="index.php?mod=Members&act=edit&id={$member->id}">
+<input type="hidden" name="csrf_token" value="{$CSRF_TOKEN|escape}" />
 
 <label>Username</label>
 <input type="text" disabled="disabled" value="{$member->username}" />

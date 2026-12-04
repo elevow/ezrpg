@@ -7,6 +7,7 @@ Are you sure you want to unban forum <strong>{$member->username}</strong>?
 </p>
 
 <form method="post" action="index.php?mod=Members&act=unban_forum&id={$member->id}">
+<input type="hidden" name="csrf_token" value="{$CSRF_TOKEN|escape}" />
 
 <input type="submit" name="confirm" value="unBan_forum" />
 

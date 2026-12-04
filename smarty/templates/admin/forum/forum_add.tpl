@@ -4,6 +4,7 @@
 
 
 <form method="post" enctype="multipart/form-data" action="index.php?mod=Forum&act=add">
+<input type="hidden" name="csrf_token" value="{$CSRF_TOKEN|escape}" />
 <div align="center">
 
 <label>Titlу</label>
