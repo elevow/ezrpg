@@ -74,6 +74,8 @@ Notes:
 - The database lives in the `db_data` volume. `docker compose down -v` deletes it. To reinstall from scratch, also delete `config.php` and `install/lock`.
 - MariaDB runs with `sql_mode=NO_ENGINE_SUBSTITUTION` because the legacy queries rely on non-strict MySQL behaviour.
 
+**Smoke test:** `tests/crawl.sh` (bash; on Windows use Git Bash) installs a throwaway game with the table prefix `crawl_`, opens every page as a visitor, the admin and a regular player, sends the common forms, and fails if any page shows a PHP error, returns a 5xx, or logs a PHP warning. It cleans up after itself; `--keep` leaves the test game installed. Run it from a working copy with no `config.php`.
+
 **Deploying to a VPS:** install Docker, clone the repo, create a `.env` with strong passwords, run `docker compose up -d --build`, and put a TLS-terminating reverse proxy (Caddy, Traefik or nginx) in front of the `web` service's port. After installing, delete or block the `install/` directory.
 
 ## License
