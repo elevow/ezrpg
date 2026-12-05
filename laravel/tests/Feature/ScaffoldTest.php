@@ -17,9 +17,9 @@ class ScaffoldTest extends TestCase
         $this->get('/up')->assertOk();
     }
 
-    public function test_tables_use_the_legacy_prefix_by_default(): void
+    public function test_tables_use_the_legacy_prefix(): void
     {
-        // The legacy installer's default; lets both engines share one database.
+        // DB_PREFIX, ezrpg_ by default like the legacy installer, so both engines can share one database.
         $this->assertSame('ezrpg_', DB::connection()->getTablePrefix());
     }
 }

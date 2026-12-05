@@ -89,6 +89,8 @@ docker compose exec app php artisan test
 
 - The `app` service is in the `laravel` Compose profile, so a plain `docker compose up` (and a VPS deploy) leaves it out. Start it by name as shown above.
 - It needs PHP 8.3 or newer (Laravel 13) and uses the same MariaDB database and table prefix (`DB_PREFIX`, default `ezrpg_`) as the legacy game, so both can run side by side on one database.
+- `docker compose exec app php artisan migrate` creates the game's tables. If the legacy installer already created them, the migrations adopt them as they are: existing tables and rows are kept, and columns that older installers made too narrow (`players.password`, the forum's `poster`/`starter`) are widened. Rolling back never drops these tables.
+- `bash laravel/tests/schema/compare-with-legacy.sh` checks the migrations column by column against the legacy installer's SQL on MariaDB, and checks adopting an existing install. It runs in CI. The PHPUnit tests use an in-memory SQLite database and refuse to run against anything else.
 - On first start it creates `laravel/.env` with a fresh `APP_KEY`. The DB settings come from docker-compose and override `.env`.
 - The legacy `web` container serves the whole repo, so `laravel/.htaccess` blocks everything under `laravel/` there. The app is served only from `laravel/public` by its own container.
 

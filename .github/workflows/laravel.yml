@@ -35,6 +35,9 @@ jobs:
           curl -fsS http://localhost:8081/ | grep -q ezRPG
           docker compose exec -T app php artisan db:show
 
+      - name: Migrations match the legacy installer's schema (MariaDB)
+        run: bash laravel/tests/schema/compare-with-legacy.sh
+
       - name: Legacy web server does not serve laravel/
         run: |
           docker compose up -d --wait web
