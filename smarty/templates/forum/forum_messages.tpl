@@ -61,7 +61,7 @@
 	
 	<span style="display: block; width: 90%; text-align: center;">
 	<strong>
-	<a href="index.php?mod=Forum&act=read&id={$firstMessage1->id}&page={$prevpage}">Previous Page</a> | <a href="index.php?mod=Forum&act=read&id={$firstMessagey->id}&page={$nextpage}">Next Page</a>
+	<a href="index.php?mod=Forum&act=read&id={$firstMessage1->id}&page={$prevpage}">Previous Page</a> | <a href="index.php?mod=Forum&act=read&id={$firstMessage1->id}&page={$nextpage}">Next Page</a>
 	</strong>
 	</span>
 	
