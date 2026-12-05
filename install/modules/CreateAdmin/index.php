@@ -56,12 +56,13 @@ class Install_CreateAdmin extends InstallerFactory
 
 				$this->header();
 				echo "<p>Your admin account has been created! You may now login to the game.</p>\n";
-				$fh = fopen("lock", "w+");
+				$fh = @fopen("lock", "w+");
 				if(!$fh){
 					echo "<p>You need to delete the install directory for security reasons as we were unable to lock it.</p>\n";
+				}else{
+					fclose($fh);
 				}
 				echo "<p><a href=\"../index.php\">Continue to your game</a></p>";
-				fclose($fh);
 				$this->footer();
 				exit;
 			}
