@@ -1,0 +1,39 @@
+name: Page crawl
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: crawl-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  crawl:
+    name: Crawl (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # Oldest supported version and the default
+        php: ["7.4", "8.3"]
+    env:
+      PHP_VERSION: ${{ matrix.php }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # The web container's entrypoint hands the (bind-mounted) checkout to
+      # www-data so the installer can write config.php, after which the runner
+      # user can no longer write there. Run the crawl as root.
+      - name: Run tests/crawl.sh
+        run: sudo --preserve-env=PHP_VERSION bash tests/crawl.sh
+
+      - name: Container logs
+        if: failure()
+        run: docker compose logs --no-color
