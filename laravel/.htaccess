@@ -1,0 +1,5 @@
+# The legacy game's Apache (docker-compose service "web") serves the whole repo,
+# this folder included. Nothing in the Laravel app may be served from there:
+# .env holds APP_KEY and database credentials. The app itself is served from
+# laravel/public by its own container, which does not read this file.
+Require all denied

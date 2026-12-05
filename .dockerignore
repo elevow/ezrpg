@@ -12,3 +12,6 @@ smarty/templates_c/*
 docs
 vendor
 tests
+
+# The Laravel port has its own image (laravel/Dockerfile)
+laravel

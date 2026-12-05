@@ -33,6 +33,44 @@ services:
       start_interval: 2s
     restart: unless-stopped
 
+  # The Laravel port (issue #25), in laravel/. Uses the same database as the
+  # legacy game, with the same table prefix, so both run side by side.
+  # Work in progress, so a plain `docker compose up` leaves it out; start it by
+  # name: `docker compose up -d --wait app`.
+  app:
+    profiles: ["laravel"]
+    build:
+      context: ./laravel
+      args:
+        PHP_VERSION: ${APP_PHP_VERSION:-8.3}
+    image: ezrpg-laravel:php${APP_PHP_VERSION:-8.3}
+    ports:
+      - "${APP_HTTP_PORT:-8081}:80"
+    environment:
+      TZ: ${TZ:-UTC}
+      APP_URL: http://localhost:${APP_HTTP_PORT:-8081}
+      DB_CONNECTION: mariadb
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: ${DB_NAME:-ezrpg}
+      DB_USERNAME: ${DB_USER:-ezrpg}
+      DB_PASSWORD: ${DB_PASSWORD:-ezrpg}
+      DB_PREFIX: ${DB_PREFIX:-ezrpg_}
+    volumes:
+      # Dev: serve the working copy so code edits show up immediately.
+      - ./laravel:/var/www/app
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost/up"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+      start_interval: 2s
+    restart: unless-stopped
+
   db:
     image: mariadb:10.11
     # The legacy code assumes MySQL's old non-strict behaviour.

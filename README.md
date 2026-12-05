@@ -78,6 +78,20 @@ Notes:
 
 **Deploying to a VPS:** install Docker, clone the repo, create a `.env` with strong passwords, run `docker compose up -d --build`, and put a TLS-terminating reverse proxy (Caddy, Traefik or nginx) in front of the `web` service's port. After installing, delete or block the `install/` directory.
 
+## Laravel port (work in progress)
+
+ezRPG is being ported to Laravel in [`laravel/`](laravel/); progress is tracked in issue #25. The legacy engine is still the game until the port is complete.
+
+```sh
+docker compose up -d --build --wait app   # http://localhost:8081
+docker compose exec app php artisan test
+```
+
+- The `app` service is in the `laravel` Compose profile, so a plain `docker compose up` (and a VPS deploy) leaves it out. Start it by name as shown above.
+- It needs PHP 8.3 or newer (Laravel 13) and uses the same MariaDB database and table prefix (`DB_PREFIX`, default `ezrpg_`) as the legacy game, so both can run side by side on one database.
+- On first start it creates `laravel/.env` with a fresh `APP_KEY`. The DB settings come from docker-compose and override `.env`.
+- The legacy `web` container serves the whole repo, so `laravel/.htaccess` blocks everything under `laravel/` there. The app is served only from `laravel/public` by its own container.
+
 ## License
 
 ezRPG is open-sourced software licensed under the GNU GPL v3 license.

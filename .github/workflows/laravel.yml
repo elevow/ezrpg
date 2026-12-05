@@ -1,0 +1,47 @@
+name: Laravel app
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: laravel-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests (PHP 8.3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      # Builds the laravel/ image and starts it with MariaDB; the entrypoint
+      # installs Composer packages (dev ones included) into the bind mount.
+      - name: Start the app
+        run: docker compose up -d --build --wait app
+
+      - name: Run the test suite
+        run: docker compose exec -T app php artisan test
+
+      - name: App answers over HTTP and is connected to MariaDB
+        run: |
+          curl -fsS -o /dev/null http://localhost:8081/up
+          curl -fsS http://localhost:8081/ | grep -q ezRPG
+          docker compose exec -T app php artisan db:show
+
+      - name: Legacy web server does not serve laravel/
+        run: |
+          docker compose up -d --wait web
+          code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/laravel/.env.example)
+          echo "laravel/.env.example -> $code"
+          [ "$code" = 403 ]
+
+      - name: Container logs
+        if: failure()
+        run: docker compose logs --no-color
