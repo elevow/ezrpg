@@ -26,7 +26,7 @@ jobs:
     env:
       PHP_VERSION: ${{ matrix.php }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       # The web container's entrypoint hands the (bind-mounted) checkout to
       # www-data so the installer can write config.php, after which the runner
